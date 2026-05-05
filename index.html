@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس الحلول الاستراتيجية - 10 مواقف</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@500;800&display=swap');
+
+        :root {
+            --royal: #1a2a6c;
+            --gold: #b8860b;
+            --burgundy: #800020;
+            --slate: #2f3640;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f0f2f5; margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        #game-box {
+            width: 100%; max-width: 850px; background: white; 
+            border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden;
+            border-top: 8px solid var(--royal);
+        }
+
+        .header { background: var(--royal); color: white; padding: 30px; text-align: center; }
+        .padding-area { padding: 40px; }
+
+        .question-text { 
+            font-size: 1.3rem; font-weight: 800; color: var(--slate); 
+            margin-bottom: 30px; line-height: 1.6; border-right: 4px solid var(--gold); padding-right: 15px;
+        }
+
+        .options-list { display: grid; gap: 15px; }
+        
+        .opt-btn {
+            background: #fff; border: 2px solid #e1e8ed; padding: 18px;
+            border-radius: 12px; cursor: pointer; transition: 0.3s all;
+            font-size: 1rem; line-height: 1.4; color: #34495e; text-align: right;
+        }
+
+        .opt-btn:hover { 
+            border-color: var(--royal); background: #f8faff; 
+            transform: scale(1.01);
+        }
+
+        .stats { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; color: var(--royal); }
+        .progress-container { height: 8px; background: #eee; border-radius: 10px; margin-bottom: 30px; }
+        #progress-fill { height: 100%; background: var(--gold); width: 0%; transition: 0.5s; }
+
+        .hidden { display: none; }
+        .btn-main {
+            background: var(--royal); color: white; border: none; padding: 18px;
+            border-radius: 8px; width: 100%; cursor: pointer; font-size: 1.1rem; font-weight: bold;
+        }
+
+        @media print {
+            .hidden-print { display: none !important; }
+            #game-box { border: none; box-shadow: none; width: 100%; }
+            body { background: white; }
+            .print-only { display: block !important; }
+        }
+
+        .report-table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        .report-table th, .report-table td { border: 1px solid #ddd; padding: 12px; font-size: 0.85rem; }
+        .report-table th { background: #f9f9f9; color: var(--royal); }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div class="header">
+        <h1>🧠 مقياس الحلول الاستراتيجية المتقدم</h1>
+        <p>مدرسة الملك عبدالله الثاني للتميز - المقابلين</p>
+    </div>
+
+    <div class="padding-area">
+        <div id="setup-screen">
+            <h3 style="color: var(--burgundy);">محاكاة القيادة والذكاء الاستدلالي</h3>
+            <p>أنت الآن أمام مواقف قيادية حقيقية. تذكر: الاختيار السهل غالباً ما يكون خادعاً، فكر في الأثر والنزاهة والذكاء الاجتماعي.</p>
+            <input type="text" id="studentName" placeholder="الاسم الرباعي" style="width:100%; padding:15px; margin-bottom:15px; border:1px solid #ddd; border-radius:8px;"><br>
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <input type="text" id="studentClass" placeholder="الصف" style="flex:1; padding:15px; border:1px solid #ddd; border-radius:8px;">
+                <input type="text" id="studentGroup" placeholder="الشعبة" style="flex:1; padding:15px; border:1px solid #ddd; border-radius:8px;">
+            </div>
+            <button class="btn-main" onclick="startChallenge()">بدء المحاكاة</button>
+        </div>
+
+        <div id="play-screen" class="hidden">
+            <div class="stats">
+                <span>الموقف العملي: <span id="q-num">1</span> / 10</span>
+                <span>النقاط: <span id="score-val">0</span></span>
+            </div>
+            <div class="progress-container"><div id="progress-fill"></div></div>
+            <div class="question-text" id="question-body"></div>
+            <div class="options-list" id="options-body"></div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <div style="text-align: center; border-bottom: 2px solid var(--gold); padding-bottom: 20px;">
+                <h2 id="result-title"></h2>
+                <p id="student-meta" style="font-weight: bold;"></p>
+            </div>
+            
+            <div style="margin: 25px 0; line-height: 1.8;">
+                <strong style="color: var(--burgundy);">📈 تحليل نمط التفكير القيادي:</strong>
+                <p id="result-desc"></p>
+            </div>
+
+            <div style="background: #f4f4f4; padding: 20px; border-radius: 10px;">
+                <strong style="color: var(--royal);">🌟 المسار الإثرائي المقترح:</strong>
+                <ul id="rec-list"></ul>
+            </div>
+
+            <div class="print-only">
+                <table class="report-table" id="answers-table">
+                    <thead>
+                        <tr>
+                            <th>الموقف المعقد</th>
+                            <th>قرار الطالب</th>
+                            <th>التقييم الرقمي</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button class="btn-main hidden-print" style="margin-top:20px;" onclick="window.print()">🖨️ طباعة التقرير والسجل التفصيلي</button>
+            <button class="btn-main hidden-print" style="background:#666; margin-top:10px;" onclick="location.reload()">إعادة المحاكاة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bank = [
+        {
+            q: "أنت قائد فريق في مشروع علمي، وقبل التسليم بـ 24 ساعة، اكتشفت خطأً فادحاً في الحسابات قام به زميل موثوق، والاعتراف به يعني خسارة المركز الأول يقيناً. ماذا تفعل؟",
+            options: [
+                { text: "تعديل النتائج يدوياً لتناسب المخرج النهائي والحفاظ على مجهود الفريق.", weight: 0 },
+                { text: "تقديم المشروع كما هو، ثم إبلاغ المعلم بالخطأ لاحقاً بشكل خاص.", weight: 5 },
+                { text: "مواجهة الفريق فوراً، وتحمل المسؤولية بطلب تمديد أو سحب المشروع لإصلاحه مهما كانت النتائج.", weight: 10 }
+            ]
+        },
+        {
+            q: "تم تكليفك بتنظيم فعالية مدرسية، وهناك زميل 'محبوب جداً' ولكنه غير منجز يحاول التدخل في القرارات وتشتيت الفريق. كيف تتعامل معه؟",
+            options: [
+                { text: "تجاهله تماماً والعمل بمفردك لضمان جودة المخرج.", weight: 0 },
+                { text: "إعطاؤه مهاماً هامشية تظهره في الصورة أمام الآخرين دون التأثير على سير العمل.", weight: 5 },
+                { text: "عقد اجتماع علني لتحديد الأدوار والمسؤوليات بناءً على الكفاءة، ومواجهته بوضوح بمهامه.", weight: 10 }
+            ]
+        },
+        {
+            q: "لديك فكرة ابتكارية لمسابقة، ولكن معلمك الذي تحترمه يرى أنها 'مخاطرة' ويقترح فكرة تقليدية مضمونة. ما هو قرارك؟",
+            options: [
+                { text: "اتباع نصيحة المعلم فوراً احتراماً لخبرته وضماناً لنتيجة آمنة.", weight: 5 },
+                { text: "دمج جزء بسيط من فكرتك مع فكرة المعلم لإرضاء الطرفين وتجنب الصدام.", weight: 3 },
+                { text: "إجراء تجربة مصغرة لإثبات نجاح فكرتك وعرض النتائج على المعلم لإقناعه بالمخاطرة المدروسة.", weight: 10 }
+            ]
+        },
+        {
+            q: "أثناء نقاش محتدم، اكتشفت في منتصف حديثك أن وجهة نظرك كانت مبنية على معلومة خاطئة تماماً. كيف تتصرف؟",
+            options: [
+                { text: "تغيير الموضوع بذكاء لتشتيت الانتباه عن الخطأ والحفاظ على هيبتك.", weight: 0 },
+                { text: "الاستمرار في الدفاع عن وجهة نظرك بقوة حتى لا تهتز صورتك أمام الحضور.", weight: 0 },
+                { text: "التوقف فوراً، والاعتراف بالخطأ، وشكر الطرف الآخر على تصحيح المعلومة أمام الجميع.", weight: 10 }
+            ]
+        },
+        {
+            q: "فزت بجائزة كبرى عن مشروع، واكتشفت لاحقاً أن فكرته مستوحاة من بحث لزميل سابق لم تذكره في المراجع سهواً. ماذا تفعل؟",
+            options: [
+                { text: "الاحتفاظ بالجائزة، فمجهودك في التطوير كان كبيراً والفكرة الأصلية كانت مجرد شرارة.", weight: 0 },
+                { text: "إضافة اسم الزميل في النسخ القادمة من البحث دون إبلاغ الجهة المانحة للجائزة.", weight: 5 },
+                { text: "إبلاغ اللجنة المنظمة بالسهو فوراً، وطلب إضافة اسم الزميل رسمياً أو التنازل عن الجائزة إذا لزم الأمر.", weight: 10 }
+            ]
+        },
+        {
+            q: "أنت في لجنة تحكيم لمسابقة، وأفضل مشروع معروض قدمه طالب تربطك به 'خصومة شخصية' سابقة. كيف تقيمه؟",
+            options: [
+                { text: "البحث عن ثغرات فنية في مشروعه لخفض درجته بشكل يظهر أنه منطقي.", weight: 0 },
+                { text: "الانسحاب من تقييم هذا الطالب تحديداً وطلب بديل لضمان الحياد التام.", weight: 10 },
+                { text: "تقييمه بنفسك ومنحه الدرجة التي يستحقها مع محاولة كبت مشاعرك السلبية.", weight: 7 }
+            ]
+        },
+        {
+            q: "لاحظت أن قائد فريقك الحالي يتخذ قرارات 'ديكتاتورية' ستؤدي لفشل المشروع يقيناً، والوقت ضيق جداً. ما هو تصرفك؟",
+            options: [
+                { text: "الانسحاب من الفريق بهدوء لتجنب تحمل مسؤولية الفشل القادم.", weight: 0 },
+                { text: "العمل بصمت في مهامك لضمان عدم لومك شخصياً عند وقوع الخطأ.", weight: 3 },
+                { text: "طلب اجتماع طوارئ ومواجهة القائد بالحقائق، والمطالبة بتصويت جماعي لتعديل المسار.", weight: 10 }
+            ]
+        },
+        {
+            q: "انتشرت إشاعة مسيئة عن زميل 'منافس' لك، وتعلم يقيناً أنها كاذبة، لكن صمتك سيزيد من فرصك في التفوق عليه. ماذا تفعل؟",
+            options: [
+                { text: "التزام الصمت، فأنت لست من أطلق الإشاعة ولست مسؤولاً عن الدفاع عنه.", weight: 0 },
+                { text: "الدفاع عنه فقط في الدوائر الضيقة التي تضمن عدم تضرر شعبيتك.", weight: 5 },
+                { text: "المبادرة بتكذيب الإشاعة علناً وتوضيح الحقيقة للجميع دفاعاً عن مبدأ المنافسة الشريفة.", weight: 10 }
+            ]
+        },
+        {
+            q: "أحد أعضاء فريقك يمر بظرف شخصي صعب جداً أثر على جودة عمله في مرحلة حرجة. كيف تتصرف كقائد؟",
+            options: [
+                { text: "استبعاده من الفريق فوراً لضمان عدم تأثر النتائج النهائية للمشروع.", weight: 0 },
+                { text: "تجاهل الأمر وتحميله كامل مسؤولياته، فالعمل لا يجب أن يتأثر بالمشاعر الشخصية.", weight: 2 },
+                { text: "الجلوس معه وتصميم خطة طوارئ بديلة تراعي ظرفه وتضمن إنجاز المهام الأساسية عبر الفريق.", weight: 10 }
+            ]
+        },
+        {
+            q: "قدم زميلك فكرة عبقرية لمشروع جماعي، لكنها مخالفة تماماً لتعليمات المعلم 'التقليدية' وقد تؤدي لخصم درجات. ما موقفك؟",
+            options: [
+                { text: "رفض الفكرة فوراً والالتزام الحرفي بالتعليمات لضمان العلامة الكاملة.", weight: 0 },
+                { text: "محاولة 'تمويه' الفكرة لتظهر وكأنها متماشية مع التعليمات دون كشف جوهرها الإبداعي.", weight: 5 },
+                { text: "مناقشة المعلم جماعياً لعرض قوة الفكرة وطلب استثناء رسمي يراعي الجانب الابتكاري.", weight: 10 }
+            ]
+        }
+    ];
+
+    let currentIdx = 0;
+    let totalScore = 0;
+    let userPath = [];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startChallenge() {
+        if (!document.getElementById('studentName').value) {
+            alert("أستاذي المبدع، يرجى إدخال اسم الطالب للبدء."); return;
+        }
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('play-screen').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = bank[currentIdx];
+        document.getElementById('q-num').innerText = currentIdx + 1;
+        document.getElementById('question-body').innerText = qData.q;
+        document.getElementById('progress-fill').style.width = ((currentIdx / bank.length) * 100) + "%";
+        
+        const optionsBody = document.getElementById('options-body');
+        optionsBody.innerHTML = '';
+        
+        const shuffledOptions = shuffle([...qData.options]);
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'opt-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => handleAnswer(opt);
+            optionsBody.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(opt) {
+        totalScore += opt.weight;
+        userPath.push({ q: bank[currentIdx].q, a: opt.text, w: opt.weight });
+        
+        currentIdx++;
+        document.getElementById('score-val').innerText = totalScore;
+
+        if (currentIdx < bank.length) renderQuestion();
+        else showResults();
+    }
+
+    function showResults() {
+        document.getElementById('play-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const name = document.getElementById('studentName').value;
+        const meta = `${name} | الصف: ${document.getElementById('studentClass').value} | الشعبة: ${document.getElementById('studentGroup').value}`;
+        document.getElementById('student-meta').innerText = meta;
+        
+        let title, desc, recs;
+        const maxScore = bank.length * 10;
+
+        if (totalScore >= maxScore * 0.85) {
+            title = "💎 الموجه الاستراتيجي (Strategic Lead)";
+            desc = "أنت تمتلك نضجاً قيادياً نادراً. قراراتك تنبع من منظومة قيم صلبة، وتفضل النزاهة والمصلحة الجماعية على النجاحات الفردية الزائفة. أنت قادر على قيادة التغيير في أصعب الظروف.";
+            recs = ["برنامج القيادة الأخلاقية", "دورة التفاوض وإدارة الأزمات", "نادي المبتكرين السياسيين"];
+        } else if (totalScore >= maxScore * 0.6) {
+            title = "⚖️ المحلل الواقعي (Pragmatic Analyst)";
+            desc = "تفكيرك منطقي وتميل للحلول الوسطى التي تضمن استمرارية العمل. أنت بارع في التكيف مع الظروف، لكنك تحتاج أحياناً لزيادة شجاعتك في اتخاذ قرارات 'مبدئية' حتى لو كانت صعبة.";
+            recs = ["ورشة الذكاء الوجداني", "تدريبات التفكير المنظومي", "برنامج حل النزاعات المؤسسية"];
+        } else {
+            title = "🎯 المنجز الطموح (Action-Oriented)";
+            desc = "تركيزك منصب على النتائج النهائية وتحقيق الأهداف. هذا يجعلك منجزاً قوياً، لكنه قد يجعلك تتغاضى عن بعض التفاصيل الأخلاقية أو التشاركية. تطوير 'الذكاء الاجتماعي' سيزيد من تأثيرك القيادي.";
+            recs = ["نادي القراءة الفلسفية", "تمارين بناء الثقة والتعاون", "مشروعات الخدمة المجتمعية"];
+        }
+
+        document.getElementById('result-title').innerText = title;
+        document.getElementById('result-desc').innerText = desc;
+        
+        const list = document.getElementById('rec-list');
+        list.innerHTML = '';
+        recs.forEach(r => { list.innerHTML += `<li>${r}</li>`; });
+
+        const tableBody = document.querySelector('#answers-table tbody');
+        tableBody.innerHTML = '';
+        userPath.forEach(p => {
+            tableBody.innerHTML += `<tr><td>${p.q}</td><td>${p.a}</td><td>${p.w}/10</td></tr>`;
+        });
+    }
+</script>
+</body>
+</html>
